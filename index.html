@@ -259,6 +259,7 @@
       window.addEventListener('keydown', e => {
         keys[e.key.toLowerCase()] = true;
         if (e.key === ' ') fire();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
       });
       window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
@@ -443,7 +444,7 @@
       }
       document.getElementById('startBtn').addEventListener('click', () => {
         document.getElementById('start').style.display = 'none';
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        audioCtx.resume();
       });
       updateCamera();
       setHud();
