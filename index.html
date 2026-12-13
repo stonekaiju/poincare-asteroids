@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Poincaré Asteroids</title>
+  <style>
+    body { margin: 0; overflow: hidden; background: #000; color: #eee; font-family: system-ui, sans-serif; touch-action: none; }
+    #info {
+      position: absolute; top: 10px; left: 10px; max-width: 380px;
+      background: rgba(0,0,0,0.6); padding: 10px 14px; border-radius: 6px;
+      font-size: 12px; line-height: 1.4; z-index: 10; border: 1px solid #334;
+    }
+    #info.minimized { display: none; }
+    #info h1 { margin: 0 0 4px 0; font-size: 15px; color: #a0e0ff; }
+    #toggle { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); color: #a0e0ff; border: none; border-radius: 4px; padding: 3px 7px; cursor: pointer; z-index: 11; font-size: 11px; }
+    #hud {
+      position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      font-size: 14px; color: #ffee66; z-index: 10; pointer-events: none;
+      text-shadow: 0 0 6px #ffaa00;
+    }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <button id="toggle">Hide info</button>
+  <div id="info">
+    <h1>Poincaré Asteroids</h1>
+    3D Asteroids on the Poincaré homology sphere.<br>
+    Opposite faces wrap with a 36° twist. Vector look.<br>
+    <strong>Controls:</strong> W/S thrust, A/D turn, Q/E pitch, Space fire.
+  </div>
+  <div id="hud">SCORE 0 &nbsp; WAVE 1</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    const hud = document.getElementById('hud');
+    let score = 0, wave = 1;
+
+    function setHud() { hud.textContent = `SCORE ${score}   WAVE ${wave}`; }
+
+    try {
+      if (typeof THREE === 'undefined') throw new Error('THREE failed to load');
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x000000);
+
+      const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.01, 100);
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      document.body.appendChild(renderer.domElement);
+
+      scene.add(new THREE.AmbientLight(0x202030));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.4);
+      dirLight.position.set(1, 2, 1);
+      scene.add(dirLight);
+
+      const dodecaGeo = new THREE.DodecahedronGeometry(2.2, 0);
+      const tankEdges = new THREE.EdgesGeometry(dodecaGeo);
+      scene.add(new THREE.LineSegments(tankEdges, new THREE.LineBasicMaterial({ color: 0x223344, transparent: true, opacity: 0.6 })));
+
+      const faceGroups = [];
+      const positions = dodecaGeo.attributes.position.array;
+      const indexArr = dodecaGeo.index ? dodecaGeo.index.array : null;
+      const getV = (i) => new THREE.Vector3(positions[i*3], positions[i*3+1], positions[i*3+2]);
+      const triCount = indexArr ? indexArr.length / 3 : positions.length / 9;
+      for (let t = 0; t < triCount; t++) {
+        let ia, ib, ic;
+        if (indexArr) { ia = indexArr[t*3]; ib = indexArr[t*3+1]; ic = indexArr[t*3+2]; }
+        else { ia = t*3; ib = t*3+1; ic = t*3+2; }
+        const va = getV(ia), vb = getV(ib), vc = getV(ic);
+        const n = new THREE.Vector3().crossVectors(vb.clone().sub(va), vc.clone().sub(va)).normalize();
+        if (n.lengthSq() < 1e-6) continue;
+        let found = false;
+        for (const g of faceGroups) {
+          if (g.normal.dot(n) > 0.995) { g.verts.push(va, vb, vc); found = true; break; }
+        }
+        if (!found) faceGroups.push({ normal: n.clone(), verts: [va, vb, vc] });
+      }
+      faceGroups.forEach(g => {
+        const sum = new THREE.Vector3();
+        g.verts.forEach(v => sum.add(v));
+        g.center = sum.multiplyScalar(1 / g.verts.length);
+      });
+      const pairs = [];
+      const used = new Set();
+      for (let i = 0; i < faceGroups.length; i++) {
+        if (used.has(i)) continue;
+        for (let j = i + 1; j < faceGroups.length; j++) {
+          if (used.has(j)) continue;
+          if (faceGroups[i].normal.dot(faceGroups[j].normal) < -0.995) {
+            pairs.push([i, j]); used.add(i); used.add(j); break;
+          }
+        }
+      }
+
+      function portal(obj, yawRef) {
+        for (let fi = 0; fi < faceGroups.length; fi++) {
+          const face = faceGroups[fi];
+          const dist = obj.position.dot(face.normal) - face.center.dot(face.normal);
+          if (dist > 0.05) {
+            const pair = pairs.find(p => p[0] === fi || p[1] === fi);
+            if (!pair) continue;
+            const opp = pair[0] === fi ? pair[1] : pair[0];
+            const oppFace = faceGroups[opp];
+            const n = face.normal;
+            let mapped = obj.position.clone().multiplyScalar(-1);
+            const twist = new THREE.Quaternion().setFromAxisAngle(n, -Math.PI / 5);
+            mapped.applyQuaternion(twist);
+            mapped = oppFace.center.clone().add(mapped.sub(oppFace.center).normalize().multiplyScalar(0.2));
+            obj.position.copy(mapped);
+            if (yawRef) yawRef.yaw -= Math.PI / 5;
+            return true;
+          }
+        }
+        return false;
+      }
+
+      const chevronGeo = new THREE.ConeGeometry(0.12, 0.4, 3);
+      chevronGeo.rotateX(Math.PI / 2);
+      const chevronMat = new THREE.MeshBasicMaterial({ color: 0x66eeff, wireframe: true });
+      const player = new THREE.Mesh(chevronGeo, chevronMat);
+      scene.add(player);
+      const playerState = { yaw: 0, pitch: 0 };
+
+      function updatePlayer() {
+        player.rotation.set(playerState.pitch, playerState.yaw, 0);
+      }
+      updatePlayer();
+
+      const targets = [];
+      const targetTypes = [
+        { geo: new THREE.TetrahedronGeometry(0.22), color: 0xff6644, points: 10 },
+        { geo: new THREE.OctahedronGeometry(0.2), color: 0xffaa33, points: 20 },
+        { geo: new THREE.IcosahedronGeometry(0.18), color: 0x66ff88, points: 30 }
+      ];
+
+      function spawnWave() {
+        const count = 3 + wave;
+        for (let i = 0; i < count; i++) {
+          const type = targetTypes[Math.min(targetTypes.length - 1, Math.floor(Math.random() * (1 + wave * 0.3)))];
+          const mat = new THREE.MeshBasicMaterial({ color: type.color, wireframe: true });
+          const mesh = new THREE.Mesh(type.geo, mat);
+          mesh.position.set(
+            (Math.random() - 0.5) * 2.5,
+            (Math.random() - 0.5) * 2.5,
+            (Math.random() - 0.5) * 2.5
+          );
+          mesh.userData = { points: type.points, vel: new THREE.Vector3((Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4) };
+          scene.add(mesh);
+          targets.push(mesh);
+        }
+      }
+      spawnWave();
+
+      const shots = [];
+      function fire() {
+        const dir = new THREE.Vector3(
+          Math.sin(playerState.yaw) * Math.cos(playerState.pitch),
+          Math.sin(playerState.pitch),
+          Math.cos(playerState.yaw) * Math.cos(playerState.pitch)
+        );
+        const geo = new THREE.SphereGeometry(0.04, 6, 4);
+        const mat = new THREE.MeshBasicMaterial({ color: 0xffffaa });
+        const shot = new THREE.Mesh(geo, mat);
+        shot.position.copy(player.position).addScaledVector(dir, 0.3);
+        shot.userData = { vel: dir.clone().multiplyScalar(4.5), life: 1.6 };
+        scene.add(shot);
+        shots.push(shot);
+      }
+
+      const bursts = [];
+      function explode(pos, color) {
+        for (let i = 0; i < 8; i++) {
+          const geo = new THREE.SphereGeometry(0.03, 4, 3);
+          const mat = new THREE.MeshBasicMaterial({ color: color });
+          const p = new THREE.Mesh(geo, mat);
+          p.position.copy(pos);
+          p.userData = { vel: new THREE.Vector3((Math.random()-0.5)*2, (Math.random()-0.5)*2, (Math.random()-0.5)*2), life: 0.5 };
+          scene.add(p);
+          bursts.push(p);
+        }
+      }
+
+      const keys = {};
+      window.addEventListener('keydown', e => {
+        keys[e.key.toLowerCase()] = true;
+        if (e.key === ' ') fire();
+      });
+      window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+      let isDragging = false, prevX = 0, prevY = 0, camYaw = 0.5, camPitch = 0.3;
+      function updateCamera() {
+        const dist = 6;
+        camera.position.set(
+          dist * Math.sin(camYaw) * Math.cos(camPitch),
+          dist * Math.sin(camPitch),
+          dist * Math.cos(camYaw) * Math.cos(camPitch)
+        );
+        camera.lookAt(0, 0, 0);
+      }
+
+      renderer.domElement.addEventListener('pointerdown', e => { isDragging = true; prevX = e.clientX; prevY = e.clientY; });
+      window.addEventListener('pointerup', () => { isDragging = false; });
+      window.addEventListener('pointermove', e => {
+        if (!isDragging) return;
+        camYaw += (e.clientX - prevX) * 0.008;
+        camPitch += (e.clientY - prevY) * 0.008;
+        updateCamera();
+        prevX = e.clientX; prevY = e.clientY;
+      });
+
+      document.getElementById('toggle').addEventListener('click', () => {
+        const info = document.getElementById('info');
+        info.classList.toggle('minimized');
+        document.getElementById('toggle').textContent = info.classList.contains('minimized') ? 'Show info' : 'Hide info';
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      let last = performance.now();
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        const turn = 1.8, thrust = 2.2;
+        if (keys['a'] || keys['arrowleft']) playerState.yaw += turn * dt;
+        if (keys['d'] || keys['arrowright']) playerState.yaw -= turn * dt;
+        if (keys['q'] || keys['arrowup']) playerState.pitch += turn * dt;
+        if (keys['e'] || keys['arrowdown']) playerState.pitch -= turn * dt;
+        updatePlayer();
+
+        const fwd = new THREE.Vector3(
+          Math.sin(playerState.yaw) * Math.cos(playerState.pitch),
+          Math.sin(playerState.pitch),
+          Math.cos(playerState.yaw) * Math.cos(playerState.pitch)
+        );
+        if (keys['w']) player.position.addScaledVector(fwd, thrust * dt);
+        if (keys['s']) player.position.addScaledVector(fwd, -thrust * dt);
+        portal(player, playerState);
+        updatePlayer();
+
+        for (let i = targets.length - 1; i >= 0; i--) {
+          const t = targets[i];
+          t.position.addScaledVector(t.userData.vel, dt);
+          t.rotation.x += dt * 0.5;
+          t.rotation.y += dt * 0.3;
+          portal(t);
+          for (let j = shots.length - 1; j >= 0; j--) {
+            if (t.position.distanceTo(shots[j].position) < 0.35) {
+              score += t.userData.points;
+              explode(t.position, t.material.color);
+              scene.remove(t);
+              scene.remove(shots[j]);
+              targets.splice(i, 1);
+              shots.splice(j, 1);
+              setHud();
+              break;
+            }
+          }
+        }
+
+        for (let i = shots.length - 1; i >= 0; i--) {
+          const s = shots[i];
+          s.position.addScaledVector(s.userData.vel, dt);
+          s.userData.life -= dt;
+          portal(s);
+          if (s.userData.life <= 0) {
+            scene.remove(s);
+            shots.splice(i, 1);
+          }
+        }
+
+        for (let i = bursts.length - 1; i >= 0; i--) {
+          const b = bursts[i];
+          b.position.addScaledVector(b.userData.vel, dt);
+          b.userData.life -= dt;
+          if (b.userData.life <= 0) {
+            scene.remove(b);
+            bursts.splice(i, 1);
+          }
+        }
+
+        if (targets.length === 0) {
+          wave++;
+          spawnWave();
+          setHud();
+        }
+
+        updateCamera();
+        renderer.render(scene, camera);
+      }
+      updateCamera();
+      setHud();
+      animate(performance.now());
+
+    } catch (err) {
+      hud.textContent = 'Error: ' + err.message;
+      console.error(err);
+    }
+  </script>
+</body>
+</html>
