@@ -51,13 +51,18 @@
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
     #joystick {
-      position: absolute; bottom: 30px; right: 30px; width: 120px; height: 120px;
+      position: absolute; bottom: 20px; right: 20px; width: 160px; height: 160px;
       background: rgba(0,0,0,0.4); border: 2px solid #4a7a9a; border-radius: 50%;
       z-index: 15; touch-action: none;
     }
     #joyStick {
-      position: absolute; width: 40px; height: 40px; background: #66eeff; border-radius: 50%;
-      left: 40px; top: 40px; pointer-events: none;
+      position: absolute; width: 50px; height: 50px; background: #66eeff; border-radius: 50%;
+      left: 55px; top: 55px; pointer-events: none;
+    }
+    #invertBtn {
+      position: absolute; bottom: 200px; right: 20px; width: 90px; background: rgba(0,0,0,0.6);
+      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 8px;
+      cursor: pointer; z-index: 11; font-size: 12px; text-align: center;
     }
     #thrustBtn, #fireBtn {
       position: absolute; bottom: 40px; width: 70px; height: 70px;
@@ -88,6 +93,7 @@
     <button id="startBtn">Start</button>
   </div>
   <div id="joystick"><div id="joyStick"></div></div>
+  <button id="invertBtn">Invert Joy</button>
   <div id="thrustBtn">THRUST</div>
   <div id="fireBtn">FIRE</div>
   <button id="orbitBtn">Orbit</button>
@@ -212,6 +218,13 @@
       const chevronMat = new THREE.MeshLambertMaterial({ color: 0x66eeff, emissive: 0x335577, emissiveIntensity: 0.4 });
       const player = new THREE.Mesh(chevronGeo, chevronMat);
       addEdges(player, 0xaaddff);
+      // White belly for orientation
+      const bellyGeo = new THREE.ConeGeometry(0.045, 0.16, 3);
+      bellyGeo.rotateX(Math.PI / 2);
+      const bellyMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xdddddd, emissiveIntensity: 0.5 });
+      const belly = new THREE.Mesh(bellyGeo, bellyMat);
+      belly.position.set(0, -0.03, 0);
+      player.add(belly);
       scene.add(player);
       const playerQuat = new THREE.Quaternion();
       function updatePlayer() {
@@ -375,12 +388,14 @@
         const cy = rect.top + rect.height / 2;
         let dx = clientX - cx;
         let dy = clientY - cy;
-        const max = 40;
+        const max = 55;
         const dist = Math.min(Math.hypot(dx, dy), max);
         const ang = Math.atan2(dy, dx);
-        joyX = Math.cos(ang) * dist / max;
-        joyY = Math.sin(ang) * dist / max;
-        joyStick.style.transform = `translate(${Math.cos(ang)*dist - 20}px, ${Math.sin(ang)*dist - 20}px)`;
+        const sx = joyInvert ? -1 : 1;
+        const sy = joyInvert ? -1 : 1;
+        joyX = Math.cos(ang) * dist / max * sx;
+        joyY = Math.sin(ang) * dist / max * sy;
+        joyStick.style.transform = `translate(${Math.cos(ang)*dist - 25}px, ${Math.sin(ang)*dist - 25}px)`;
       }
       function resetJoy() {
         joyPointerId = null; joyX = 0; joyY = 0;
@@ -404,7 +419,12 @@
       joystick.addEventListener('pointerleave', resetJoy);
       joystick.addEventListener('pointercancel', resetJoy);
 
-      const thrustBtn = document.getElementById('thrustBtn');
+      let joyInvert = false;
+      document.getElementById('invertBtn').addEventListener('click', () => {
+        joyInvert = !joyInvert;
+        document.getElementById('invertBtn').textContent = joyInvert ? 'Normal Joy' : 'Invert Joy';
+        document.getElementById('invertBtn').classList.toggle('active', joyInvert);
+      });
       const fireBtn = document.getElementById('fireBtn');
       let thrustPointerId = null;
       thrustBtn.addEventListener('pointerdown', e => {
