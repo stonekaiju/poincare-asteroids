@@ -246,6 +246,7 @@
         } else {
           const laserLen = 2.6;
           const geo = new THREE.CylinderGeometry(0.007, 0.007, laserLen, 4);
+          geo.rotateX(Math.PI / 2);
           const mat = new THREE.MeshBasicMaterial({ color: 0xaa44ff });
           const laser = new THREE.Mesh(geo, mat);
           laser.position.copy(player.position).addScaledVector(dir, laserLen / 2 + 0.1);
@@ -284,7 +285,9 @@
       window.addEventListener('keydown', e => {
         keys[e.key.toLowerCase()] = true;
         if (e.key === ' ') fire();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
       });
       window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
@@ -437,6 +440,7 @@
             const edir = toPlayer;
             const laserLen = 1.8;
             const geo = new THREE.CylinderGeometry(0.006, 0.006, laserLen, 4);
+            geo.rotateX(Math.PI / 2);
             const mat = new THREE.MeshBasicMaterial({ color: 0xff2222 });
             const laser = new THREE.Mesh(geo, mat);
             laser.position.copy(e.position).addScaledVector(edir, laserLen / 2);
@@ -505,7 +509,7 @@
       }
       document.getElementById('startBtn').addEventListener('click', () => {
         document.getElementById('start').style.display = 'none';
-        audioCtx.resume();
+        if (audioCtx) audioCtx.resume().catch(() => {});
       });
       updateCamera();
       setHud();
