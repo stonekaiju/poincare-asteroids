@@ -97,7 +97,6 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       document.body.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0x404060, 0.6));
       const centerLight = new THREE.PointLight(0xffffff, 1.4, 12);
       centerLight.position.set(0, 0, 0);
       scene.add(centerLight);
