@@ -82,7 +82,7 @@
       dirLight.position.set(1, 2, 1);
       scene.add(dirLight);
 
-      const dodecaGeo = new THREE.DodecahedronGeometry(2.2, 0);
+      const dodecaGeo = new THREE.DodecahedronGeometry(3.4, 0);
       const tankEdges = new THREE.EdgesGeometry(dodecaGeo);
       scene.add(new THREE.LineSegments(tankEdges, new THREE.LineBasicMaterial({ color: 0x223344, transparent: true, opacity: 0.6 })));
 
@@ -175,9 +175,9 @@
           const mat = new THREE.MeshBasicMaterial({ color: type.color, wireframe: true });
           const mesh = new THREE.Mesh(type.geo, mat);
           mesh.position.set(
-            (Math.random() - 0.5) * 2.5,
-            (Math.random() - 0.5) * 2.5,
-            (Math.random() - 0.5) * 2.5
+            (Math.random() - 0.5) * 3.8,
+            (Math.random() - 0.5) * 3.8,
+            (Math.random() - 0.5) * 3.8
           );
           mesh.userData = { points: type.points, vel: new THREE.Vector3((Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4) };
           scene.add(mesh);
@@ -257,7 +257,7 @@
 
       let isDragging = false, prevX = 0, prevY = 0, camYaw = 0.5, camPitch = 0.3;
       function updateCamera() {
-        const dist = 6;
+        const dist = 9;
         camera.position.set(
           dist * Math.sin(camYaw) * Math.cos(camPitch),
           dist * Math.sin(camPitch),
@@ -299,16 +299,16 @@
         mctx.beginPath();
         mctx.arc(w/2, h/2, 50, 0, Math.PI * 2);
         mctx.stroke();
-        const px = (player.position.x / 2.2) * 50 + w/2;
-        const py = (player.position.z / 2.2) * 50 + h/2;
+        const px = (player.position.x / 3.4) * 50 + w/2;
+        const py = (player.position.z / 3.4) * 50 + h/2;
         mctx.fillStyle = '#66eeff';
         mctx.beginPath();
         mctx.arc(px, py, 3, 0, Math.PI * 2);
         mctx.fill();
         mctx.fillStyle = '#ff6644';
         targets.forEach(t => {
-          const tx = (t.position.x / 2.2) * 50 + w/2;
-          const ty = (t.position.z / 2.2) * 50 + h/2;
+          const tx = (t.position.x / 3.4) * 50 + w/2;
+          const ty = (t.position.z / 3.4) * 50 + h/2;
           mctx.beginPath();
           mctx.arc(tx, ty, 2, 0, Math.PI * 2);
           mctx.fill();
