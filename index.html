@@ -97,7 +97,7 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       document.body.appendChild(renderer.domElement);
 
-      const centerLight = new THREE.PointLight(0xffffff, 1.4, 12);
+      const centerLight = new THREE.PointLight(0xffffff, 1.8, 14);
       centerLight.position.set(0, 0, 0);
       scene.add(centerLight);
 
@@ -165,10 +165,18 @@
         return false;
       }
 
+      function addEdges(mesh, color) {
+        const edges = new THREE.EdgesGeometry(mesh.geometry);
+        const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: color, linewidth: 2 }));
+        mesh.add(line);
+        return line;
+      }
+
       const chevronGeo = new THREE.ConeGeometry(0.07, 0.22, 3);
       chevronGeo.rotateX(Math.PI / 2);
-      const chevronMat = new THREE.MeshLambertMaterial({ color: 0x66eeff, emissive: 0x224466 });
+      const chevronMat = new THREE.MeshLambertMaterial({ color: 0x66eeff, emissive: 0x335577, emissiveIntensity: 0.4 });
       const player = new THREE.Mesh(chevronGeo, chevronMat);
+      addEdges(player, 0xaaddff);
       scene.add(player);
       const playerQuat = new THREE.Quaternion();
       function updatePlayer() {
@@ -190,8 +198,9 @@
         const count = 3 + wave;
         for (let i = 0; i < count; i++) {
           const type = targetTypes[Math.min(targetTypes.length - 1, Math.floor(Math.random() * (1 + wave * 0.3)))];
-          const mat = new THREE.MeshLambertMaterial({ color: type.color, emissive: type.color, emissiveIntensity: 0.25 });
+          const mat = new THREE.MeshLambertMaterial({ color: type.color, emissive: type.color, emissiveIntensity: 0.35 });
           const mesh = new THREE.Mesh(type.geo, mat);
+          addEdges(mesh, type.color);
           mesh.position.set(
             (Math.random() - 0.5) * 3.8,
             (Math.random() - 0.5) * 3.8,
@@ -206,8 +215,9 @@
       function spawnEnemy() {
         const geo = new THREE.ConeGeometry(0.09, 0.28, 3);
         geo.rotateX(Math.PI / 2);
-        const mat = new THREE.MeshLambertMaterial({ color: 0xff4444, emissive: 0x662222 });
+        const mat = new THREE.MeshLambertMaterial({ color: 0xff4444, emissive: 0x883333, emissiveIntensity: 0.4 });
         const enemy = new THREE.Mesh(geo, mat);
+        addEdges(enemy, 0xff8888);
         enemy.position.set((Math.random()-0.5)*3.2, (Math.random()-0.5)*3.2, (Math.random()-0.5)*3.2);
         enemy.userData = { shootTimer: 1.8 + Math.random()*2 };
         scene.add(enemy);
@@ -452,7 +462,8 @@
               explodeSound();
               if (t.userData.points >= 20) {
                 for (let k = 0; k < 2; k++) {
-                  const small = new THREE.Mesh(new THREE.TetrahedronGeometry(0.12), new THREE.MeshLambertMaterial({ color: 0xff8866, emissive: 0x552211 }));
+                  const small = new THREE.Mesh(new THREE.TetrahedronGeometry(0.12), new THREE.MeshLambertMaterial({ color: 0xff8866, emissive: 0x773311, emissiveIntensity: 0.4 }));
+                  addEdges(small, 0xffaa88);
                   small.position.copy(t.position);
                   small.userData = { points: 10, vel: new THREE.Vector3((Math.random()-0.5)*0.6, (Math.random()-0.5)*0.6, (Math.random()-0.5)*0.6) };
                   scene.add(small);
