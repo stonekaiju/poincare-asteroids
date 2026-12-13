@@ -30,14 +30,15 @@
     Opposite faces wrap with a 36° twist. Vector look.<br>
     <strong>Controls:</strong> W/S thrust, A/D turn, Q/E pitch, Space fire.
   </div>
-  <div id="hud">SCORE 0 &nbsp; WAVE 1</div>
+  <div id="hud">SCORE 0 &nbsp; WAVE 1 &nbsp; LIVES 3</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     const hud = document.getElementById('hud');
-    let score = 0, wave = 1;
+    let score = 0, wave = 1, lives = 3;
+    const mode = 'easy';
 
-    function setHud() { hud.textContent = `SCORE ${score}   WAVE ${wave}`; }
+    function setHud() { hud.textContent = `SCORE ${score}   WAVE ${wave}   LIVES ${lives}`; }
 
     try {
       if (typeof THREE === 'undefined') throw new Error('THREE failed to load');
@@ -211,6 +212,17 @@
         }
       }
 
+      const trail = [];
+      function addTrail() {
+        const geo = new THREE.SphereGeometry(0.012, 4, 3);
+        const mat = new THREE.MeshBasicMaterial({ color: 0x66eeff, transparent: true, opacity: 0.4 });
+        const p = new THREE.Mesh(geo, mat);
+        p.position.copy(player.position);
+        p.userData = { life: 0.35 };
+        scene.add(p);
+        trail.push(p);
+      }
+
       const keys = {};
       window.addEventListener('keydown', e => {
         keys[e.key.toLowerCase()] = true;
@@ -271,6 +283,7 @@
         );
         if (keys['w']) {
           player.position.addScaledVector(fwd, thrust * dt);
+          addTrail();
           if (Math.random() < 0.4) thrusterSound();
           for (let k = 0; k < 1; k++) {
             const geo = new THREE.SphereGeometry(0.018, 4, 3);
@@ -292,11 +305,25 @@
           t.rotation.x += dt * 0.5;
           t.rotation.y += dt * 0.3;
           portal(t);
+          if (t.position.distanceTo(player.position) < 0.32) {
+            const push = t.position.clone().sub(player.position).normalize().multiplyScalar(0.45);
+            t.position.add(push);
+            player.position.sub(push);
+          }
           for (let j = shots.length - 1; j >= 0; j--) {
             if (t.position.distanceTo(shots[j].position) < 0.35) {
               score += t.userData.points;
               explode(t.position, t.material.color);
               explodeSound();
+              if (t.userData.points >= 20) {
+                for (let k = 0; k < 2; k++) {
+                  const small = new THREE.Mesh(new THREE.TetrahedronGeometry(0.12), new THREE.MeshBasicMaterial({ color: 0xff8866, wireframe: true }));
+                  small.position.copy(t.position);
+                  small.userData = { points: 10, vel: new THREE.Vector3((Math.random()-0.5)*0.6, (Math.random()-0.5)*0.6, (Math.random()-0.5)*0.6) };
+                  scene.add(small);
+                  targets.push(small);
+                }
+              }
               scene.remove(t);
               scene.remove(shots[j]);
               targets.splice(i, 1);
@@ -315,6 +342,16 @@
           if (s.userData.life <= 0) {
             scene.remove(s);
             shots.splice(i, 1);
+          }
+        }
+
+        for (let i = trail.length - 1; i >= 0; i--) {
+          const tr = trail[i];
+          tr.userData.life -= dt;
+          tr.material.opacity = Math.max(0, tr.userData.life);
+          if (tr.userData.life <= 0) {
+            scene.remove(tr);
+            trail.splice(i, 1);
           }
         }
 
