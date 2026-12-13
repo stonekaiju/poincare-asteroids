@@ -117,7 +117,7 @@
         return false;
       }
 
-      const chevronGeo = new THREE.ConeGeometry(0.12, 0.4, 3);
+      const chevronGeo = new THREE.ConeGeometry(0.07, 0.22, 3);
       chevronGeo.rotateX(Math.PI / 2);
       const chevronMat = new THREE.MeshBasicMaterial({ color: 0x66eeff, wireframe: true });
       const player = new THREE.Mesh(chevronGeo, chevronMat);
@@ -189,10 +189,10 @@
           Math.sin(playerState.pitch),
           Math.cos(playerState.yaw) * Math.cos(playerState.pitch)
         );
-        const geo = new THREE.SphereGeometry(0.04, 6, 4);
+        const geo = new THREE.SphereGeometry(0.022, 6, 4);
         const mat = new THREE.MeshBasicMaterial({ color: 0xffffaa });
         const shot = new THREE.Mesh(geo, mat);
-        shot.position.copy(player.position).addScaledVector(dir, 0.3);
+        shot.position.copy(player.position).addScaledVector(dir, 0.18);
         shot.userData = { vel: dir.clone().multiplyScalar(4.5), life: 1.6 };
         scene.add(shot);
         shots.push(shot);
