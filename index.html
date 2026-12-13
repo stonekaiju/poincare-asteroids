@@ -40,10 +40,13 @@
       color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 8px;
       cursor: pointer; z-index: 11; font-size: 12px; text-align: center;
     }
-    #orbitBtn { bottom: 180px; }
-    #weaponBtn { bottom: 140px; }
-    #solidBtn { bottom: 100px; }
+    #orbitBtn { bottom: 240px; }
+    #weaponBtn { bottom: 200px; }
+    #solidBtn { bottom: 160px; }
     #orbitBtn.active, #solidBtn.active { background: #1a3a5a; color: #ffee66; }
+    #joystick, #thrustBtn, #fireBtn, #orbitBtn, #weaponBtn, #solidBtn {
+      -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    }
     #joystick {
       position: absolute; bottom: 30px; right: 30px; width: 120px; height: 120px;
       background: rgba(0,0,0,0.4); border: 2px solid #4a7a9a; border-radius: 50%;
@@ -367,8 +370,8 @@
         const max = 40;
         const dist = Math.min(Math.hypot(dx, dy), max);
         const ang = Math.atan2(dy, dx);
-        joyX = Math.cos(ang) * dist / max;
-        joyY = Math.sin(ang) * dist / max;
+        joyX = Math.cos(ang) * dist / max * 0.55;
+        joyY = Math.sin(ang) * dist / max * 0.55;
         joyStick.style.transform = `translate(${Math.cos(ang)*dist - 20}px, ${Math.sin(ang)*dist - 20}px)`;
       }
       joystick.addEventListener('pointerdown', e => { joyActive = true; setJoy(e.clientX, e.clientY); e.preventDefault(); });
@@ -451,10 +454,10 @@
         last = now;
 
         const turn = 1.8, thrust = 2.2;
-        if (keys['a'] || keys['arrowleft'] || joyX < -0.2) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt));
-        if (keys['d'] || keys['arrowright'] || joyX > 0.2) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt));
-        if (keys['q'] || keys['arrowup'] || joyY < -0.2) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), turn * dt));
-        if (keys['e'] || keys['arrowdown'] || joyY > 0.2) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -turn * dt));
+        if (keys['a'] || keys['arrowleft'] || joyX < -0.35) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt));
+        if (keys['d'] || keys['arrowright'] || joyX > 0.35) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt));
+        if (keys['q'] || keys['arrowup'] || joyY < -0.35) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), turn * dt));
+        if (keys['e'] || keys['arrowdown'] || joyY > 0.35) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -turn * dt));
         updatePlayer();
 
         const fwd = getForward();
