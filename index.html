@@ -125,6 +125,7 @@
       const playerState = { yaw: 0, pitch: 0 };
 
       function updatePlayer() {
+        player.rotation.order = 'YXZ';
         player.rotation.set(playerState.pitch, playerState.yaw, 0);
       }
       updatePlayer();
@@ -154,8 +155,26 @@
       }
       spawnWave();
 
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      function beep(freq, dur, type = 'square', vol = 0.07) {
+        try {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = type;
+          o.frequency.value = freq;
+          g.gain.setValueAtTime(vol, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(); o.stop(audioCtx.currentTime + dur);
+        } catch(e) {}
+      }
+      function thrusterSound() { beep(70 + Math.random()*50, 0.07, 'sawtooth', 0.03); }
+      function fireSound() { beep(420, 0.05, 'square', 0.05); beep(840, 0.03, 'square', 0.04); }
+      function explodeSound() { beep(110, 0.18, 'sawtooth', 0.09); beep(55, 0.28, 'square', 0.07); }
+
       const shots = [];
       function fire() {
+        fireSound();
         const dir = new THREE.Vector3(
           Math.sin(playerState.yaw) * Math.cos(playerState.pitch),
           Math.sin(playerState.pitch),
@@ -241,7 +260,19 @@
           Math.sin(playerState.pitch),
           Math.cos(playerState.yaw) * Math.cos(playerState.pitch)
         );
-        if (keys['w']) player.position.addScaledVector(fwd, thrust * dt);
+        if (keys['w']) {
+          player.position.addScaledVector(fwd, thrust * dt);
+          if (Math.random() < 0.4) thrusterSound();
+          for (let k = 0; k < 2; k++) {
+            const geo = new THREE.SphereGeometry(0.02, 4, 3);
+            const mat = new THREE.MeshBasicMaterial({ color: 0xffaa44 });
+            const p = new THREE.Mesh(geo, mat);
+            p.position.copy(player.position).addScaledVector(fwd, -0.25);
+            p.userData = { vel: fwd.clone().multiplyScalar(-1.5).add(new THREE.Vector3((Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4, (Math.random()-0.5)*0.4)), life: 0.22 };
+            scene.add(p);
+            bursts.push(p);
+          }
+        }
         if (keys['s']) player.position.addScaledVector(fwd, -thrust * dt);
         portal(player, playerState);
         updatePlayer();
@@ -256,6 +287,7 @@
             if (t.position.distanceTo(shots[j].position) < 0.35) {
               score += t.userData.points;
               explode(t.position, t.material.color);
+              explodeSound();
               scene.remove(t);
               scene.remove(shots[j]);
               targets.splice(i, 1);
