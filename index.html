@@ -292,13 +292,18 @@
       }
 
       const keys = {};
-      window.addEventListener('keydown', e => {
-        keys[e.key.toLowerCase()] = true;
-        if (e.key === ' ') fire();
+      function ensureAudio() {
         if (audioCtx && audioCtx.state === 'suspended') {
           audioCtx.resume().catch(() => {});
         }
+      }
+      window.addEventListener('keydown', e => {
+        keys[e.key.toLowerCase()] = true;
+        if (e.key === ' ') fire();
+        ensureAudio();
       });
+      window.addEventListener('pointerdown', ensureAudio);
+      window.addEventListener('click', ensureAudio);
       window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
       let isDragging = false, prevX = 0, prevY = 0, camYaw = 0.5, camPitch = 0.3;
@@ -519,7 +524,7 @@
       }
       document.getElementById('startBtn').addEventListener('click', () => {
         document.getElementById('start').style.display = 'none';
-        if (audioCtx) audioCtx.resume().catch(() => {});
+        ensureAudio();
       });
       updateCamera();
       setHud();
