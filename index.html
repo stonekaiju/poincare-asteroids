@@ -224,17 +224,19 @@
       }
       function thrusterSound() { beep(70 + Math.random()*50, 0.07, 'sawtooth', 0.03); }
       function fireSound() {
-        // Defender-style crackle then fade
-        beep(520, 0.04, 'square', 0.07);
-        setTimeout(() => beep(380 + Math.random()*80, 0.06, 'sawtooth', 0.05), 30);
-        setTimeout(() => beep(180 + Math.random()*40, 0.12, 'square', 0.04), 70);
+        // longer crackle
+        beep(480, 0.05, 'square', 0.07);
+        setTimeout(() => beep(340 + Math.random()*70, 0.08, 'sawtooth', 0.055), 40);
+        setTimeout(() => beep(220 + Math.random()*50, 0.12, 'square', 0.045), 90);
+        setTimeout(() => beep(140 + Math.random()*40, 0.18, 'sawtooth', 0.035), 150);
+        setTimeout(() => beep(90 + Math.random()*30, 0.22, 'square', 0.025), 220);
       }
       function laserSound() {
-        // searing burn that fades
-        beep(920, 0.09, 'sawtooth', 0.065);
-        setTimeout(() => beep(640 + Math.random()*90, 0.16, 'square', 0.05), 50);
-        setTimeout(() => beep(380 + Math.random()*50, 0.25, 'sawtooth', 0.035), 110);
-        setTimeout(() => beep(180 + Math.random()*40, 0.4, 'sine', 0.02), 200);
+        // harsher searing, less musical
+        beep(780, 0.06, 'sawtooth', 0.07);
+        setTimeout(() => beep(520 + Math.random()*120, 0.1, 'square', 0.06), 30);
+        setTimeout(() => beep(290 + Math.random()*80, 0.16, 'sawtooth', 0.045), 80);
+        setTimeout(() => beep(160 + Math.random()*50, 0.28, 'square', 0.03), 160);
       }
       function explodeSound() { beep(110, 0.18, 'sawtooth', 0.09); beep(55, 0.28, 'square', 0.07); }
 
