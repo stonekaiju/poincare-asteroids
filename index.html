@@ -232,11 +232,12 @@
         setTimeout(() => beep(90 + Math.random()*30, 0.22, 'square', 0.025), 220);
       }
       function laserSound() {
-        // harsher searing, less musical
-        beep(780, 0.06, 'sawtooth', 0.07);
-        setTimeout(() => beep(520 + Math.random()*120, 0.1, 'square', 0.06), 30);
-        setTimeout(() => beep(290 + Math.random()*80, 0.16, 'sawtooth', 0.045), 80);
-        setTimeout(() => beep(160 + Math.random()*50, 0.28, 'square', 0.03), 160);
+        // Defender-style short descending zap
+        beep(1100, 0.03, 'square', 0.08);
+        setTimeout(() => beep(720, 0.04, 'sawtooth', 0.07), 20);
+        setTimeout(() => beep(420, 0.05, 'square', 0.055), 50);
+        setTimeout(() => beep(220, 0.07, 'sawtooth', 0.04), 90);
+        setTimeout(() => beep(110, 0.1, 'square', 0.025), 140);
       }
       function explodeSound() { beep(110, 0.18, 'sawtooth', 0.09); beep(55, 0.28, 'square', 0.07); }
 
