@@ -88,15 +88,14 @@
   <button id="orbitBtn">Orbit</button>
   <button id="weaponBtn">Projectile</button>
   <button id="solidBtn" class="active">Solid</button>
-  <div id="hud">SCORE 0 &nbsp; WAVE 1 &nbsp; LIVES 3</div>
+  <div id="hud">SCORE 0 &nbsp; WAVE 1</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <script>
     const hud = document.getElementById('hud');
-    let score = 0, wave = 1, lives = 3;
-    const mode = 'easy';
+    let score = 0, wave = 1;
 
-    function setHud() { hud.textContent = `SCORE ${score}   WAVE ${wave}   LIVES ${lives}`; }
+    function setHud() { hud.textContent = `SCORE ${score}   WAVE ${wave}`; }
 
     try {
       if (typeof THREE === 'undefined') throw new Error('THREE failed to load');
