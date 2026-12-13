@@ -521,10 +521,14 @@
 
         if (joyPointerId === null && (joyX !== 0 || joyY !== 0)) resetJoy();
         const turn = 1.8, thrust = 2.2;
-        if (keys['a'] || keys['arrowleft'] || joyX < -0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
-        if (keys['d'] || keys['arrowright'] || joyX > 0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
-        if (keys['q'] || keys['arrowup'] || joyY < -0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), turn * dt * Math.min(1, Math.abs(joyY) * 1.8)));
-        if (keys['e'] || keys['arrowdown'] || joyY > 0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -turn * dt * Math.min(1, Math.abs(joyY) * 1.8)));
+        if (keys['a'] || keys['arrowleft']) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt));
+        if (keys['d'] || keys['arrowright']) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt));
+        if (keys['q'] || keys['arrowup']) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), turn * dt));
+        if (keys['e'] || keys['arrowdown']) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -turn * dt));
+        if (joyX < -0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
+        if (joyX > 0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
+        if (joyY < -0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), turn * dt * Math.min(1, Math.abs(joyY) * 1.8)));
+        if (joyY > 0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0), -turn * dt * Math.min(1, Math.abs(joyY) * 1.8)));
         updatePlayer();
 
         const fwd = getForward();
