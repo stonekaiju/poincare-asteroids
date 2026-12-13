@@ -75,7 +75,8 @@
     <h1>Poincaré Asteroids</h1>
     3D Asteroids on the Poincaré homology sphere.<br>
     Opposite faces wrap with a 36° twist.<br>
-    <strong>Controls:</strong> Joystick or A/D/Q/E, Thrust, Fire.
+    <strong>Controls:</strong> Joystick or A/D/Q/E, Thrust, Fire.<br>
+    <em>Created by Stonekaiju &amp; Grok</em>
   </div>
   <div id="credits">Created by Stonekaiju &amp; Grok</div>
   <div id="start">
@@ -386,7 +387,6 @@
         joyStick.style.transform = 'translate(0,0)';
       }
       joystick.addEventListener('pointerdown', e => {
-        if (joyPointerId !== null) return;
         joyPointerId = e.pointerId;
         setJoy(e.clientX, e.clientY);
         e.preventDefault();
@@ -396,11 +396,13 @@
         if (e.pointerId === joyPointerId) setJoy(e.clientX, e.clientY);
       });
       window.addEventListener('pointerup', e => {
-        if (e.pointerId === joyPointerId) resetJoy();
+        if (e.pointerId === joyPointerId || joyPointerId !== null) resetJoy();
       });
       window.addEventListener('pointercancel', e => {
-        if (e.pointerId === joyPointerId) resetJoy();
+        if (e.pointerId === joyPointerId || joyPointerId !== null) resetJoy();
       });
+      joystick.addEventListener('pointerleave', resetJoy);
+      joystick.addEventListener('pointercancel', resetJoy);
 
       const thrustBtn = document.getElementById('thrustBtn');
       const fireBtn = document.getElementById('fireBtn');
@@ -496,6 +498,7 @@
         const dt = Math.min(0.05, (now - last) / 1000);
         last = now;
 
+        if (joyPointerId === null && (joyX !== 0 || joyY !== 0)) resetJoy();
         const turn = 1.8, thrust = 2.2;
         if (keys['a'] || keys['arrowleft'] || joyX < -0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
         if (keys['d'] || keys['arrowright'] || joyX > 0.15) playerQuat.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0), -turn * dt * Math.min(1, Math.abs(joyX) * 1.8)));
