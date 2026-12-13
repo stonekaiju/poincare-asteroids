@@ -209,8 +209,18 @@
       }
       spawnWave();
 
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      // Simple procedural Atari-style sounds
+      let audioCtx = null;
+      function ensureAudio() {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
       function beep(freq, dur, type = 'square', vol = 0.07) {
+        if (!audioCtx) return;
         try {
           const o = audioCtx.createOscillator();
           const g = audioCtx.createGain();
@@ -292,11 +302,6 @@
       }
 
       const keys = {};
-      function ensureAudio() {
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-      }
       window.addEventListener('keydown', e => {
         keys[e.key.toLowerCase()] = true;
         if (e.key === ' ') fire();
