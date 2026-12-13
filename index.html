@@ -227,6 +227,7 @@
       player.add(belly);
       scene.add(player);
       const playerQuat = new THREE.Quaternion();
+      const playerVel = new THREE.Vector3();
       function updatePlayer() {
         player.quaternion.copy(playerQuat);
       }
@@ -528,7 +529,7 @@
 
         const fwd = getForward();
         if (keys['w'] && !keys['s']) {
-          player.position.addScaledVector(fwd, thrust * dt);
+          playerVel.addScaledVector(fwd, thrust * dt * 1.8);
           addTrail();
           if (Math.random() < 0.4) thrusterSound();
           for (let k = 0; k < 1; k++) {
@@ -541,8 +542,13 @@
             bursts.push(p);
           }
         } else if (keys['s']) {
-          player.position.addScaledVector(fwd, -thrust * dt);
+          playerVel.addScaledVector(fwd, -thrust * dt * 1.2);
         }
+        // Drift: apply velocity and decay
+        const maxSpeed = 1.6;
+        if (playerVel.length() > maxSpeed) playerVel.setLength(maxSpeed);
+        player.position.addScaledVector(playerVel, dt);
+        playerVel.multiplyScalar(0.985); // slow decay for drift
         portal(player, true);
         updatePlayer();
 
