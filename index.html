@@ -18,7 +18,12 @@
       position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
       font-size: 11px; color: #668; z-index: 10; pointer-events: none;
     }
-    #hud, #info, #credits, #toggle {
+    #hud {
+      position: absolute; top: 70px; left: 50%; transform: translateX(-50%);
+      font-size: 14px; color: #ffee66; z-index: 10; pointer-events: none;
+      text-shadow: 0 0 6px #ffaa00;
+    }
+    #info, #credits, #toggle {
       -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
     }
     #start {
@@ -367,8 +372,8 @@
         const max = 40;
         const dist = Math.min(Math.hypot(dx, dy), max);
         const ang = Math.atan2(dy, dx);
-        joyX = Math.cos(ang) * dist / max * 0.55;
-        joyY = Math.sin(ang) * dist / max * 0.55;
+        joyX = Math.cos(ang) * dist / max * 0.35;
+        joyY = Math.sin(ang) * dist / max * 0.35;
         joyStick.style.transform = `translate(${Math.cos(ang)*dist - 20}px, ${Math.sin(ang)*dist - 20}px)`;
       }
       joystick.addEventListener('pointerdown', e => { joyActive = true; setJoy(e.clientX, e.clientY); e.preventDefault(); });
