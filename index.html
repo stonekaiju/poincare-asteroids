@@ -100,7 +100,7 @@
         for (let fi = 0; fi < faceGroups.length; fi++) {
           const face = faceGroups[fi];
           const dist = obj.position.dot(face.normal) - face.center.dot(face.normal);
-          if (dist > 0.05) {
+          if (dist > 0.12) {
             const pair = pairs.find(p => p[0] === fi || p[1] === fi);
             if (!pair) continue;
             const opp = pair[0] === fi ? pair[1] : pair[0];
@@ -274,6 +274,7 @@
         if (keys['d'] || keys['arrowright']) playerState.yaw -= turn * dt;
         if (keys['q'] || keys['arrowup']) playerState.pitch += turn * dt;
         if (keys['e'] || keys['arrowdown']) playerState.pitch -= turn * dt;
+        playerState.pitch = Math.max(-1.2, Math.min(1.2, playerState.pitch));
         updatePlayer();
 
         const fwd = new THREE.Vector3(
@@ -287,10 +288,10 @@
           if (Math.random() < 0.4) thrusterSound();
           for (let k = 0; k < 1; k++) {
             const geo = new THREE.SphereGeometry(0.018, 4, 3);
-            const mat = new THREE.MeshBasicMaterial({ color: 0xffaa44 });
+            const mat = new THREE.MeshBasicMaterial({ color: 0x66ccff });
             const p = new THREE.Mesh(geo, mat);
-            p.position.copy(player.position).addScaledVector(fwd, -0.18);
-            p.userData = { vel: fwd.clone().multiplyScalar(-0.9).add(new THREE.Vector3((Math.random()-0.5)*0.25, (Math.random()-0.5)*0.25, (Math.random()-0.5)*0.25)), life: 0.12 };
+            p.position.copy(player.position).addScaledVector(fwd, -0.12);
+            p.userData = { vel: fwd.clone().multiplyScalar(-0.5), life: 0.08 };
             scene.add(p);
             bursts.push(p);
           }
