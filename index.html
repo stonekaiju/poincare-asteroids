@@ -224,12 +224,10 @@
       }
       function thrusterSound() { beep(70 + Math.random()*50, 0.07, 'sawtooth', 0.03); }
       function fireSound() {
-        // longer crackle
-        beep(480, 0.05, 'square', 0.07);
-        setTimeout(() => beep(340 + Math.random()*70, 0.08, 'sawtooth', 0.055), 40);
-        setTimeout(() => beep(220 + Math.random()*50, 0.12, 'square', 0.045), 90);
-        setTimeout(() => beep(140 + Math.random()*40, 0.18, 'sawtooth', 0.035), 150);
-        setTimeout(() => beep(90 + Math.random()*30, 0.22, 'square', 0.025), 220);
+        // short explosion-like
+        beep(180, 0.04, 'sawtooth', 0.08);
+        setTimeout(() => beep(90 + Math.random()*40, 0.07, 'square', 0.065), 30);
+        setTimeout(() => beep(50 + Math.random()*30, 0.1, 'sawtooth', 0.045), 70);
       }
       function laserSound() {
         // smoother electrical zap
