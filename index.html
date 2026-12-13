@@ -97,9 +97,10 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       document.body.appendChild(renderer.domElement);
 
-      const centerLight = new THREE.PointLight(0xffffff, 1.8, 14);
-      centerLight.position.set(0, 0, 0);
-      scene.add(centerLight);
+      scene.add(new THREE.AmbientLight(0x202030));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      dirLight.position.set(1, 2, 1);
+      scene.add(dirLight);
 
       const dodecaGeo = new THREE.DodecahedronGeometry(3.4, 0);
       const tankEdges = new THREE.EdgesGeometry(dodecaGeo);
