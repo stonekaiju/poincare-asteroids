@@ -97,8 +97,8 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       document.body.appendChild(renderer.domElement);
 
-      scene.add(new THREE.AmbientLight(0x202030));
-      const dirLight = new THREE.DirectionalLight(0xffffff, 0.7);
+      scene.add(new THREE.AmbientLight(0x101020, 0.35));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.45);
       dirLight.position.set(1, 2, 1);
       scene.add(dirLight);
 
