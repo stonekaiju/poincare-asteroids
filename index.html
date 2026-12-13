@@ -75,8 +75,7 @@
     <h1>Poincaré Asteroids</h1>
     3D Asteroids on the Poincaré homology sphere.<br>
     Opposite faces wrap with a 36° twist.<br>
-    <strong>Controls:</strong> Joystick or A/D/Q/E, Thrust, Fire.<br>
-    <em>Created by Stonekaiju &amp; Grok</em>
+    <strong>Controls:</strong> Joystick or A/D/Q/E, Thrust, Fire.
   </div>
   <div id="credits">Created by Stonekaiju &amp; Grok</div>
   <div id="start">
@@ -353,9 +352,15 @@
 
       const keys = {};
       window.addEventListener('keydown', e => {
-        keys[e.key.toLowerCase()] = true;
+        const k = e.key.toLowerCase();
+        keys[k] = true;
+        if (k === 'w') keys['s'] = false;
+        if (k === 's') keys['w'] = false;
         if (e.key === ' ') fire();
         ensureAudio();
+      });
+      window.addEventListener('keyup', e => {
+        keys[e.key.toLowerCase()] = false;
       });
       window.addEventListener('pointerdown', ensureAudio);
       window.addEventListener('click', ensureAudio);
@@ -404,6 +409,7 @@
         if (thrustPointerId !== null) return;
         thrustPointerId = e.pointerId;
         keys['w'] = true;
+        keys['s'] = false;
         e.preventDefault();
         e.stopPropagation();
       });
@@ -498,7 +504,7 @@
         updatePlayer();
 
         const fwd = getForward();
-        if (keys['w']) {
+        if (keys['w'] && !keys['s']) {
           player.position.addScaledVector(fwd, thrust * dt);
           addTrail();
           if (Math.random() < 0.4) thrusterSound();
@@ -511,8 +517,9 @@
             scene.add(p);
             bursts.push(p);
           }
+        } else if (keys['s']) {
+          player.position.addScaledVector(fwd, -thrust * dt);
         }
-        if (keys['s']) player.position.addScaledVector(fwd, -thrust * dt);
         portal(player, true);
         updatePlayer();
 
