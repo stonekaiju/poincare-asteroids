@@ -359,10 +359,10 @@
       });
       window.addEventListener('pointerdown', ensureAudio);
       window.addEventListener('click', ensureAudio);
-      // Virtual controls
+      // Virtual controls (pointer-ID tracked for multitouch)
       const joystick = document.getElementById('joystick');
       const joyStick = document.getElementById('joyStick');
-      let joyActive = false, joyX = 0, joyY = 0;
+      let joyPointerId = null, joyX = 0, joyY = 0;
       function setJoy(clientX, clientY) {
         const rect = joystick.getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
@@ -376,19 +376,54 @@
         joyY = Math.sin(ang) * dist / max * 0.35;
         joyStick.style.transform = `translate(${Math.cos(ang)*dist - 20}px, ${Math.sin(ang)*dist - 20}px)`;
       }
-      joystick.addEventListener('pointerdown', e => { joyActive = true; setJoy(e.clientX, e.clientY); e.preventDefault(); });
-      window.addEventListener('pointermove', e => { if (joyActive) setJoy(e.clientX, e.clientY); });
-      window.addEventListener('pointerup', () => {
-        joyActive = false; joyX = 0; joyY = 0;
+      function resetJoy() {
+        joyPointerId = null; joyX = 0; joyY = 0;
         joyStick.style.transform = 'translate(0,0)';
+      }
+      joystick.addEventListener('pointerdown', e => {
+        if (joyPointerId !== null) return;
+        joyPointerId = e.pointerId;
+        setJoy(e.clientX, e.clientY);
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      window.addEventListener('pointermove', e => {
+        if (e.pointerId === joyPointerId) setJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('pointerup', e => {
+        if (e.pointerId === joyPointerId) resetJoy();
+      });
+      window.addEventListener('pointercancel', e => {
+        if (e.pointerId === joyPointerId) resetJoy();
       });
 
       const thrustBtn = document.getElementById('thrustBtn');
       const fireBtn = document.getElementById('fireBtn');
-      thrustBtn.addEventListener('pointerdown', e => { keys['w'] = true; e.preventDefault(); });
-      thrustBtn.addEventListener('pointerup', () => { keys['w'] = false; });
-      thrustBtn.addEventListener('pointerleave', () => { keys['w'] = false; });
-      fireBtn.addEventListener('pointerdown', e => { fire(); e.preventDefault(); });
+      let thrustPointerId = null;
+      thrustBtn.addEventListener('pointerdown', e => {
+        if (thrustPointerId !== null) return;
+        thrustPointerId = e.pointerId;
+        keys['w'] = true;
+        e.preventDefault();
+        e.stopPropagation();
+      });
+      function releaseThrust(e) {
+        if (e.pointerId === thrustPointerId) {
+          thrustPointerId = null;
+          keys['w'] = false;
+        }
+      }
+      thrustBtn.addEventListener('pointerup', releaseThrust);
+      thrustBtn.addEventListener('pointercancel', releaseThrust);
+      thrustBtn.addEventListener('pointerleave', releaseThrust);
+      window.addEventListener('pointerup', releaseThrust);
+      window.addEventListener('pointercancel', releaseThrust);
+
+      fireBtn.addEventListener('pointerdown', e => {
+        fire();
+        e.preventDefault();
+        e.stopPropagation();
+      });
 
       // Orbit
       let orbiting = false;
