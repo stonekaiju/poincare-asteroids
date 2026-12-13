@@ -31,6 +31,12 @@
       padding: 10px 24px; font-size: 16px; border-radius: 6px; cursor: pointer;
     }
     #start button:hover { background: #2a4a6a; }
+    #orbitBtn {
+      position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.6);
+      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 12px;
+      cursor: pointer; z-index: 11; font-size: 13px;
+    }
+    #orbitBtn.active { background: #1a3a5a; color: #ffee66; }
     #minimap {
       position: absolute; bottom: 20px; right: 20px; width: 140px; height: 140px;
       border: 1px solid #334; border-radius: 8px; background: rgba(0,0,0,0.6);
@@ -54,6 +60,7 @@
     <p><strong>W/S</strong> thrust &nbsp; <strong>A/D</strong> turn &nbsp; <strong>Q/E</strong> pitch &nbsp; <strong>Space</strong> fire</p>
     <button id="startBtn">Start</button>
   </div>
+  <button id="orbitBtn">Orbit</button>
   <canvas id="minimap" width="140" height="140"></canvas>
   <div id="hud">SCORE 0 &nbsp; WAVE 1 &nbsp; LIVES 3</div>
 
@@ -256,6 +263,12 @@
       window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
 
       let isDragging = false, prevX = 0, prevY = 0, camYaw = 0.5, camPitch = 0.3;
+      let orbiting = false;
+      document.getElementById('orbitBtn').addEventListener('click', () => {
+        orbiting = !orbiting;
+        document.getElementById('orbitBtn').classList.toggle('active', orbiting);
+      });
+
       function updateCamera() {
         const dist = 9;
         camera.position.set(
@@ -326,7 +339,6 @@
         if (keys['d'] || keys['arrowright']) playerState.yaw -= turn * dt;
         if (keys['q'] || keys['arrowup']) playerState.pitch += turn * dt;
         if (keys['e'] || keys['arrowdown']) playerState.pitch -= turn * dt;
-        playerState.pitch = Math.max(-1.2, Math.min(1.2, playerState.pitch));
         updatePlayer();
 
         const fwd = new THREE.Vector3(
@@ -424,6 +436,7 @@
           setHud();
         }
 
+        if (orbiting) camYaw += dt * 0.35;
         drawMinimap();
         updateCamera();
         renderer.render(scene, camera);
