@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Poincaré Asteroids</title>
+  <meta name="description" content="Poincaré Asteroids: 3D Asteroids on the Poincaré homology sphere. Opposite faces of a dodecahedron wrap with a 36° twist. Created by Stonekaiju & Grok.">
+  <meta name="keywords" content="Poincaré homology sphere, 3D Asteroids, topology, dodecahedron, Three.js, Stonekaiju, Grok">
+  <meta name="author" content="Stonekaiju & Grok">
   <style>
     body { margin: 0; overflow: hidden; background: #000; color: #eee; font-family: system-ui, sans-serif; touch-action: none; }
     #info {
-      position: absolute; top: 10px; left: 10px; max-width: 380px;
+      position: absolute; top: 48px; left: 10px; max-width: 340px;
       background: rgba(0,0,0,0.6); padding: 10px 14px; border-radius: 6px;
       font-size: 12px; line-height: 1.4; z-index: 10; border: 1px solid #334;
     }
-    #info.minimized { display: none; }
-    #info h1 { margin: 0 0 4px 0; font-size: 15px; color: #a0e0ff; }
-    #toggle { position: absolute; top: 10px; right: 10px; background: rgba(0,0,0,0.5); color: #a0e0ff; border: none; border-radius: 4px; padding: 3px 7px; cursor: pointer; z-index: 11; font-size: 11px; }
+    #toggle { position: absolute; top: 48px; right: 10px; background: rgba(0,0,0,0.5); color: #a0e0ff; border: none; border-radius: 4px; padding: 3px 7px; cursor: pointer; z-index: 11; font-size: 11px; }
+    #credits {
+      position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
+      font-size: 11px; color: #668; z-index: 10; pointer-events: none;
+    }
     #hud {
       position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
       font-size: 14px; color: #ffee66; z-index: 10; pointer-events: none;
@@ -31,25 +35,17 @@
       padding: 10px 24px; font-size: 16px; border-radius: 6px; cursor: pointer;
     }
     #start button:hover { background: #2a4a6a; }
-    #weaponBtn {
-      position: absolute; bottom: 20px; left: 100px; background: rgba(0,0,0,0.6);
-      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 12px;
-      cursor: pointer; z-index: 11; font-size: 13px;
+    #weaponBtn, #orbitBtn, #solidBtn {
+      position: absolute; left: 12px; width: 90px; background: rgba(0,0,0,0.6);
+      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 8px;
+      cursor: pointer; z-index: 11; font-size: 12px; text-align: center;
     }
-    #orbitBtn {
-      position: absolute; bottom: 20px; left: 20px; background: rgba(0,0,0,0.6);
-      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 12px;
-      cursor: pointer; z-index: 11; font-size: 13px;
-    }
-    #orbitBtn.active { background: #1a3a5a; color: #ffee66; }
-    #solidBtn {
-      position: absolute; bottom: 20px; left: 200px; background: rgba(0,0,0,0.6);
-      color: #a0e0ff; border: 1px solid #334; border-radius: 4px; padding: 6px 12px;
-      cursor: pointer; z-index: 11; font-size: 13px;
-    }
-    #solidBtn.active { background: #1a3a5a; color: #ffee66; }
+    #orbitBtn { bottom: 180px; }
+    #weaponBtn { bottom: 140px; }
+    #solidBtn { bottom: 100px; }
+    #orbitBtn.active, #solidBtn.active { background: #1a3a5a; color: #ffee66; }
     #joystick {
-      position: absolute; bottom: 30px; left: 30px; width: 120px; height: 120px;
+      position: absolute; bottom: 30px; right: 30px; width: 120px; height: 120px;
       background: rgba(0,0,0,0.4); border: 2px solid #4a7a9a; border-radius: 50%;
       z-index: 15; touch-action: none;
     }
@@ -63,8 +59,8 @@
       color: #a0e0ff; font-size: 14px; z-index: 15; touch-action: none;
       display: flex; align-items: center; justify-content: center;
     }
-    #thrustBtn { right: 120px; }
-    #fireBtn { right: 30px; background: rgba(80,20,20,0.5); border-color: #aa4444; color: #ff8888; }
+    #thrustBtn { left: 30px; }
+    #fireBtn { left: 120px; background: rgba(80,20,20,0.5); border-color: #aa4444; color: #ff8888; }
   </style>
 </head>
 <body>
@@ -72,9 +68,11 @@
   <div id="info">
     <h1>Poincaré Asteroids</h1>
     3D Asteroids on the Poincaré homology sphere.<br>
-    Opposite faces wrap with a 36° twist. Vector look.<br>
-    <strong>Controls:</strong> W/S thrust, A/D turn, Q/E pitch, Space fire.
+    Opposite faces wrap with a 36° twist.<br>
+    <strong>Controls:</strong> Joystick or A/D/Q/E, Thrust, Fire.<br>
+    <em>Created by Stonekaiju &amp; Grok</em>
   </div>
+  <div id="credits">Created by Stonekaiju &amp; Grok</div>
   <div id="start">
     <h1>Poincaré Asteroids</h1>
     <p>3D Asteroids on the Poincaré homology sphere.</p>
@@ -89,7 +87,6 @@
   <button id="orbitBtn">Orbit</button>
   <button id="weaponBtn">Projectile</button>
   <button id="solidBtn" class="active">Solid</button>
-  <canvas id="minimap" width="140" height="140"></canvas>
   <div id="hud">SCORE 0 &nbsp; WAVE 1 &nbsp; LIVES 3</div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
@@ -447,33 +444,6 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      const minimapCanvas = document.getElementById('minimap');
-      const mctx = minimapCanvas.getContext('2d');
-
-      function drawMinimap() {
-        const w = minimapCanvas.width, h = minimapCanvas.height;
-        mctx.clearRect(0, 0, w, h);
-        mctx.strokeStyle = '#223344';
-        mctx.lineWidth = 1;
-        mctx.beginPath();
-        mctx.arc(w/2, h/2, 50, 0, Math.PI * 2);
-        mctx.stroke();
-        const px = (player.position.x / 3.4) * 50 + w/2;
-        const py = (player.position.z / 3.4) * 50 + h/2;
-        mctx.fillStyle = '#66eeff';
-        mctx.beginPath();
-        mctx.arc(px, py, 3, 0, Math.PI * 2);
-        mctx.fill();
-        mctx.fillStyle = '#ff6644';
-        targets.forEach(t => {
-          const tx = (t.position.x / 3.4) * 50 + w/2;
-          const ty = (t.position.z / 3.4) * 50 + h/2;
-          mctx.beginPath();
-          mctx.arc(tx, ty, 2, 0, Math.PI * 2);
-          mctx.fill();
-        });
-      }
-
       let last = performance.now();
       function animate(now) {
         requestAnimationFrame(animate);
@@ -617,7 +587,6 @@
         }
 
         if (orbiting) camYaw += dt * 0.18;
-        drawMinimap();
         updateCamera();
         renderer.render(scene, camera);
       }
